@@ -149,6 +149,9 @@ out the rules for any further work on it with Claude Code.
 - **Subagent, `.claude/agents/layout-qa.md`** - loads the three pages at several screen widths
   with Playwright, measures overflow, runs one print-media check, and reports. It does not edit
   files. It needs the Playwright MCP server set up in Claude Code.
+- **CI, `.github/workflows/check.yml`** - a GitHub Actions workflow runs `node scripts/check.mjs`
+  on every pull request and on every push to `main`, so the same check applies to changes made
+  without Claude Code.
 
 The hooks are guardrails against accidents, not a security boundary. A command that reads a
 file in a way the script does not recognise is not caught.
@@ -159,8 +162,9 @@ file in a way the script does not recognise is not caught.
   of them yet. Adding one is the first item on the list before wider use.
 - It runs on the free Gemini tier: a daily read limit, one model with no fallback, and BEO
   images are sent to Google under free-tier terms. It should move to a paid key before wider use.
-- No automated tests beyond `scripts/check.mjs`. Layout is checked by the skill, the subagent
-  and real prints.
+- No automated tests beyond `scripts/check.mjs`, which GitHub Actions runs on every pull
+  request and push to `main`. Layout is not covered by CI: it is checked by the skill, the
+  subagent and real prints.
 - Large PDFs are sent as they are, with no size check before upload.
 - An AI read replaces the current dish list without asking.
 - The studio opens with four sample dishes, and an empty row prints as a "Dish name" card.
