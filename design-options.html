@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buffet Label — Design Options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Cinzel:wght@500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Jost:wght@400;500;600&family=Tenor+Sans&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9e4db;font-family:"Jost",system-ui,sans-serif;color:#23201c}
+  .wrap{max-width:1080px;margin:0 auto;padding:30px 26px 70px}
+  h1{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:30px;margin:0 0 4px;color:#1b2744}
+  .lede{color:#7a726a;font-size:14px;margin:0 0 26px}
+  .opt{margin:0 0 30px;background:#fff;border:1px solid #ddd6ca;border-radius:14px;padding:20px 22px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .opt h2{font-family:"Cormorant Garamond",serif;font-size:23px;margin:0 0 2px;color:#1b2744}
+  .opt h2 b{color:#a8844a}
+  .opt .vibe{color:#7a726a;font-size:13.5px;margin:0 0 16px;max-width:760px}
+  .cards{display:flex;gap:20px;flex-wrap:wrap}
+
+  /* ---- shared card ---- */
+  .card{width:4.6in;height:2.35in;position:relative;overflow:hidden;border-radius:3px;
+        display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(0,0,0,.10)}
+  .name{font-weight:600;line-height:1.02}
+  .desc{font-size:12.5px;letter-spacing:.01em}
+  .marks{display:flex;gap:13px}
+  .mark{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .mark .c{width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+           font-size:10px;font-weight:600;font-family:"Jost";border:1px solid}
+  .mark .cap{font-size:7px;letter-spacing:.12em;text-transform:uppercase;font-family:"Jost"}
+  .tline{font-family:"Jost";font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500}
+
+  /* ===== 1. MAISON IVORY ===== */
+  .maison{background:#F4EADE;align-items:center;justify-content:center;text-align:center;padding:.26in}
+  .maison::before{content:"";position:absolute;inset:.12in;border:1px solid #C8A24A;opacity:.8;pointer-events:none}
+  .maison .name{font-family:"Cormorant Garamond",serif;color:#1B2744;font-size:33px}
+  .maison .hr{width:46px;height:1px;background:#C8A24A;margin:9px 0 8px}
+  .maison .desc{font-family:"Jost";color:#8A8276;font-weight:400}
+  .maison .tline{color:#C8A24A;margin-top:13px}
+  .maison .logo{position:absolute;bottom:.16in;left:0;right:0;margin:auto;height:15px;opacity:.85}
+
+  /* ===== 2. PAVILION NOIR ===== */
+  .noir{background:#1B2744;align-items:center;justify-content:center;text-align:center;padding:.26in .26in .2in}
+  .noir::before{content:"";position:absolute;inset:.12in;border:1px solid #C8A24A;opacity:.7;pointer-events:none}
+  .noir .logo{height:20px;margin-bottom:7px;filter:saturate(1.1)}
+  .noir .name{font-family:"Cinzel",serif;color:#F4EADE;letter-spacing:.06em;font-size:21px}
+  .noir .hr{width:52px;height:1px;background:#D4AF37;margin:8px 0 7px;opacity:.85}
+  .noir .desc{font-family:"Cormorant Garamond",serif;font-style:italic;color:#BFC1C2;font-size:14px}
+  .noir .marks{margin-top:12px}
+  .noir .mark .c{border-color:#D4AF37;color:#D4AF37}
+  .noir .mark .cap{color:#9aa0ad}
+
+  /* ===== 3. SAFFRON TABLE ===== */
+  .saffron{background:#F4EADE;justify-content:center;padding:.28in .3in .24in .42in}
+  .saffron::before{content:"";position:absolute;left:.26in;top:.3in;bottom:.3in;width:2px;background:#C8A24A;opacity:.9}
+  .saffron .name{font-family:"Fraunces",serif;color:#1B2744;font-size:31px;text-align:left}
+  .saffron .desc{font-family:"Tenor Sans";color:#3c4763;margin-top:7px;text-align:left}
+  .saffron .translit{font-family:"Tenor Sans";color:#9A5B3B;font-size:11.5px;margin-top:2px}
+  .saffron .marks{margin-top:15px;justify-content:flex-start}
+  .saffron .mark{align-items:flex-start}
+  .saffron .mark .c{border-color:#C8A24A;color:#A8844A}
+  .saffron .mark .cap{color:#8A8276}
+  .saffron .logo{position:absolute;bottom:.18in;left:.42in;height:14px;opacity:.85}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Buffet Labels — three premium directions</h1>
+  <p class="lede">Same dishes, three looks. Pick one (or mix) and I'll build it into the working print tool. Researched from luxury hotel &amp; fine-dining catering labels.</p>
+  <div id="opts"></div>
+</div>
+
+<script>
+const TAGS = {
+  veg:{code:'V',cap:'Veg'}, nonveg:{code:'NV',cap:'Non-Veg'}, vegan:{code:'VE',cap:'Vegan'},
+  gf:{code:'GF',cap:'Gluten-Free'}, halal:{code:'☪',cap:'Halal'}, nuts:{code:'N',cap:'Nuts'},
+  dairy:{code:'D',cap:'Dairy'}, spicy:{code:'❋',cap:'Spicy'},
+};
+const DISHES = [
+  {name:'Veal Scalopini', desc:'Pan-seared veal, lemon-caper jus', tags:['gf']},
+  {name:'Lamb Rogan Josh', desc:'Slow-cooked lamb, Kashmiri spices', translit:'لحم الضأن', tags:['halal','spicy','dairy']},
+];
+const DIRS = [
+  {key:'maison', name:'Maison Ivory', vibe:'Minimalist-editorial. Ivory card, a single gold hairline, the dish name floating in whitespace — restrained good taste, like a printed menu from a great kitchen.'},
+  {key:'noir',   name:'Pavilion Noir', vibe:'Engraved gold-on-navy crest. Ceremonial and gala-grade, the classic five-star hotel buffet look in your brand navy. Best for upscale events.'},
+  {key:'saffron',name:'Saffron Table', vibe:'Modern-warm culinary. Left-aligned editorial with a soft serif and a warm terracotta accent for cultural names — contemporary and appetite-forward.'},
+];
+
+function marksHTML(tags, dir){
+  if(dir==='maison'){
+    return `<div class="tline">${tags.map(t=>TAGS[t].cap).join(' &nbsp;·&nbsp; ')}</div>`;
+  }
+  const items = tags.map(t=>`<div class="mark"><div class="c">${TAGS[t].code}</div><div class="cap">${TAGS[t].cap}</div></div>`).join('');
+  return `<div class="marks">${items}</div>`;
+}
+function logoFor(dir){
+  if(dir==='noir') return `<img class="logo" src="assets/mcc-multicolor.png">`;
+  return `<img class="logo" src="assets/mcc-new.png">`;
+}
+function cardHTML(d, dir){
+  const desc = d.desc?`<div class="desc">${d.desc}</div>`:'';
+  const translit = (dir==='saffron'&&d.translit)?`<div class="translit">${d.translit}</div>`:'';
+  if(dir==='maison'){
+    return `<div class="card maison"><div class="name">${d.name}</div><div class="hr"></div>${desc}${marksHTML(d.tags,dir)}${logoFor(dir)}</div>`;
+  }
+  if(dir==='noir'){
+    return `<div class="card noir">${logoFor(dir)}<div class="name">${d.name}</div><div class="hr"></div>${desc}${marksHTML(d.tags,dir)}</div>`;
+  }
+  // saffron
+  return `<div class="card saffron"><div class="name">${d.name}</div>${desc}${translit}${marksHTML(d.tags,dir)}${logoFor(dir)}</div>`;
+}
+
+document.getElementById('opts').innerHTML = DIRS.map(dir=>`
+  <div class="opt">
+    <h2>${dir.name.replace(/^(\w+)/,'<b>$1</b>')}</h2>
+    <p class="vibe">${dir.vibe}</p>
+    <div class="cards">${DISHES.map(d=>cardHTML(d,dir.key)).join('')}</div>
+  </div>`).join('');
+</script>
+</body>
+</html>

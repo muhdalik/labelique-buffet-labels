@@ -1,0 +1,10 @@
+# Local Netlify state
+.netlify
+node_modules
+# Secrets stay out of git (.env.example is the template)
+.env*
+!.env.example
+*.bak
+# Screenshots written by the layout-qa subagent / Playwright
+qa/
+.playwright-mcp/

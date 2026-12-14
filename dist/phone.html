@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex">
+<title>Labelique — Send BEO Photo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#1b2744;--gold:#c9a24a;--ink:#2a2f3a;--line:#e6e0d4;--muted:#5a5648}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Jost',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f6f3ec;color:var(--ink);
+       min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+  .wm{font-family:'Cormorant Garamond',Georgia,serif;font-size:32px;color:var(--navy);line-height:1}
+  .wm b{color:var(--gold)}
+  .tag{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#9a917f;margin-top:4px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 22px;max-width:420px;width:100%;
+        box-shadow:0 12px 40px rgba(0,0,0,.08);margin-top:22px}
+  h1{font-size:19px;margin:0 0 6px;color:var(--navy);font-weight:600}
+  p{font-size:14px;line-height:1.55;color:var(--muted);margin:0 0 18px}
+  .snap{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:16px;font-weight:600;color:#2a2208;
+        background:linear-gradient(180deg,#E3C77A,#C9A24A);border:0;border-radius:12px;padding:16px 26px;cursor:pointer;width:100%}
+  .snap:active{filter:brightness(.96)}
+  .snap[disabled]{opacity:.5}
+  .snap.choose{background:#fff;color:var(--navy);border:1.5px solid var(--navy);margin-top:11px}
+  input[type=file]{display:none}
+  .state{margin-top:16px;font-size:14px;min-height:22px;line-height:1.5}
+  .ok{color:#2e7d54;font-weight:600}
+  .err{color:#c0392b;font-weight:600}
+  .spin{width:26px;height:26px;margin:8px auto 0;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;
+        animation:s .8s linear infinite;display:none}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .bad{color:#c0392b;font-weight:600;margin-bottom:8px}
+</style>
+</head>
+<body>
+  <div class="wm">Label<b>ique</b></div>
+  <div class="tag">Send BEO Photo</div>
+  <div class="card" id="card">
+    <h1>Send the event order</h1>
+    <p>A clear, <b>upright</b> shot works best. It goes straight to the studio on your computer.</p>
+    <button class="snap" id="takeBtn"><span>&#128247;</span> Take Photo</button>
+    <button class="snap choose" id="chooseBtn"><span>&#128194;</span> Choose from Library</button>
+    <input type="file" id="fileCam" accept="image/*" capture="environment">
+    <input type="file" id="fileLib" accept="image/*">
+    <div class="spin" id="spin"></div>
+    <div class="state" id="state"></div>
+  </div>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), code=q.get('c')||q.get('code');
+  var takeBtn=document.getElementById('takeBtn'), chooseBtn=document.getElementById('chooseBtn'),
+      fileCam=document.getElementById('fileCam'), fileLib=document.getElementById('fileLib'),
+      state=document.getElementById('state'), spin=document.getElementById('spin'), card=document.getElementById('card');
+  if(!code || !/^[a-z0-9]{4,12}$/i.test(code)){
+    card.innerHTML='<div class="bad">This link is missing its code.</div>'
+      +'<p>On your computer, click &ldquo;Get photo from phone&rdquo; and scan the fresh QR code it shows.</p>';
+    return;
+  }
+  takeBtn.addEventListener('click', function(){ fileCam.click(); });      // camera
+  chooseBtn.addEventListener('click', function(){ fileLib.click(); });    // gallery / files
+  fileCam.addEventListener('change', function(){ handle(fileCam); });
+  fileLib.addEventListener('change', function(){ handle(fileLib); });
+
+  function handle(input){
+    var f=input.files[0]; input.value=''; if(!f) return;
+    busy('Sending…');
+    downscale(f,1600,0.82).then(function(dataUrl){
+      return fetch('/.netlify/functions/beo-upload',{method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({code:code,image:dataUrl.split(',')[1],media_type:'image/jpeg'})});
+    }).then(function(res){ return res.json().catch(function(){return {};}).then(function(o){return {ok:res.ok,o:o};}); })
+      .then(function(r){ if(!r.ok) throw new Error(r.o&&r.o.error?r.o.error:'Upload failed.'); done(); })
+      .catch(function(e){ err(e.message||'Something went wrong.'); });
+  }
+  function setBtns(d){ takeBtn.disabled=d; chooseBtn.disabled=d; }
+  function busy(t){ spin.style.display='block'; state.className='state'; state.textContent=t; setBtns(true); }
+  function done(){ spin.style.display='none'; setBtns(false); state.className='state ok';
+    state.innerHTML='✓ Sent! Check your computer — the dishes will appear in the studio.'
+      +'<br><span style="font-weight:400;color:#5a5648">You can send another, or close this page.</span>'; }
+  function err(t){ spin.style.display='none'; setBtns(false); state.className='state err'; state.textContent=t; }
+  function downscale(f,maxEdge,qual){ return new Promise(function(res,rej){ var img=new Image(), url=URL.createObjectURL(f);
+    img.onload=function(){ URL.revokeObjectURL(url); var w=img.naturalWidth,h=img.naturalHeight,s=Math.min(1,maxEdge/Math.max(w,h));
+      var cw=Math.max(1,Math.round(w*s)),ch=Math.max(1,Math.round(h*s)); var c=document.createElement('canvas'); c.width=cw;c.height=ch;
+      c.getContext('2d').drawImage(img,0,0,cw,ch); res(c.toDataURL('image/jpeg',qual)); };
+    img.onerror=function(){rej(new Error('Could not read that photo.'));}; img.src=url; }); }
+})();
+</script>
+</body>
+</html>

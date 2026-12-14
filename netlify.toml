@@ -1,0 +1,7 @@
+# Labelique — static site + the BEO parser serverless function.
+[build]
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
